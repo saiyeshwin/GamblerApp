@@ -9,7 +9,7 @@ class GamblerProfileService:
     def create_gambler(self, username, initial_stake, win_limit, loss_limit):
         InputValidator.validate_username(username)
         InputValidator.validate_initial_stake(initial_stake)
-        InputValidator.validate_limits(win_limit, loss_limit)
+        InputValidator.validate_limits(initial_stake, win_limit, loss_limit)
         connection = get_connection()
         cursor = connection.cursor()
         query = """

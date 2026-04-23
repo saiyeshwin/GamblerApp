@@ -3,7 +3,7 @@ from models.transaction_type import TransactionType
 from utils.validator import InputValidator
 class StakeManagementService:
     def record_transaction(self, gambler_id, txn_type, amount, new_balance):
-        InputValidator.validate_stake(amount)
+        InputValidator.validate_stake(abs(amount))
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute("""
