@@ -4,12 +4,14 @@ from service.stake_management_service import StakeManagementService
 from service.betting_service import BettingService
 from models.transaction_type import TransactionType
 from service.session_service import SessionService
+from service.analytics_service import AnalyticsService
 def main():
     create_tables()
     service = GamblerProfileService()
     stake_service = StakeManagementService()
     bet_service = BettingService()
     session_service = SessionService()
+    analytics_service = AnalyticsService()
     while True:
         print("\n---- Gambling App ----")
         print("1. Create Gambler")
@@ -26,7 +28,8 @@ def main():
         print("12. Start Session")
         print("13. Play Game")
         print("14. End Session")
-        print("15. Exit")
+        print("15. View Analytics")
+        print("16. Exit")
         choice = input("Enter your choice: ")
         try:
             if choice == "1":
@@ -124,6 +127,20 @@ def main():
                 reason = session_service.end_session(gambler_id)
                 print(f"Session ended: {reason.value}")
             elif choice == "15":
+                gambler_id = int(input("Enter gambler ID: "))
+                stats = analytics_service.get_stats(gambler_id)
+                streaks = analytics_service.get_streaks(gambler_id)
+                if not stats:
+                    print("No betting data available")
+                else:
+                    print("\n--- Analytics ---")
+                    for k, v in stats.items():
+                        print(f"{k}: {v}")
+
+                    print("\n--- Streaks ---")
+                    for k, v in streaks.items():
+                        print(f"{k}: {v}")
+            elif choice == "16":
                 print("Exiting...")
                 break
             else:
