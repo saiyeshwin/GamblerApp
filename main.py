@@ -1,13 +1,14 @@
 from utils.db_setup import create_tables
 from service.gambler_profile_service import GamblerProfileService
 from service.stake_management_service import StakeManagementService
-
+from service.betting_service import BettingService
 from models.transaction_type import TransactionType
 
 def main():
     create_tables()
     service = GamblerProfileService()
     stake_service = StakeManagementService()
+    bet_service = BettingService()
     while True:
         print("\n---- Gambling App ----")
         print("1. Create Gambler")
@@ -19,26 +20,22 @@ def main():
         print("7. Deposit")
         print("8. Withdraw")
         print("9. View Transactions")
-        print("10. Exit")
+        print("10. Place Bet")
+        print("11. View Bets")
+        print("12. Exit")
 
         choice = input("Enter your choice: ")
-
         try:
             if choice == "1":
                 username = input("Enter username: ")
                 initial_stake = float(input("Enter initial stake: "))
                 win_limit = float(input("Enter win limit: "))
                 loss_limit = float(input("Enter loss limit: "))
-
-                gambler_id = service.create_gambler(
-                    username, initial_stake, win_limit, loss_limit
-                )
+                gambler_id = service.create_gambler(username, initial_stake, win_limit, loss_limit)
                 print(f"Gambler created with ID: {gambler_id}")
-
             elif choice == "2":
                 gambler_id = int(input("Enter gambler ID: "))
                 profile = service.get_gambler(gambler_id)
-
                 if profile:
                     print("\n--- Gambler Details ---")
                     print(f"Name: {profile.username}")
@@ -49,33 +46,26 @@ def main():
                     print(f"Profit: {profile.total_profit}")
                 else:
                     print("Gambler not found")
-
             elif choice == "3":
                 gambler_id = int(input("Enter gambler ID: "))
                 new_name = input("Enter new username (leave blank to skip): ")
-
                 if new_name.strip() == "":
                     new_name = None
-
                 service.update_gambler(gambler_id, new_name)
                 print("Updated successfully")
-
             elif choice == "4":
                 gambler_id = int(input("Enter gambler ID: "))
                 service.reset_gambler(gambler_id)
                 print("Profile reset successfully")
-
             elif choice == "5":
                 gambler_id = int(input("Enter gambler ID: "))
                 stats = service.get_statistics(gambler_id)
-
                 if stats:
                     print("\n--- Statistics ---")
                     for key, value in stats.items():
                         print(f"{key}: {value}")
                 else:
                     print("Gambler not found")
-
             elif choice == "6":
                 gambler_id = int(input("Enter gambler ID: "))
                 valid, message = service.validate_eligibility(gambler_id)
@@ -96,11 +86,23 @@ def main():
                 print("\n--- Transactions ---")
                 for txn in transactions:
                     print(txn)
-
             elif choice == "10":
+                gambler_id = int(input("Enter gambler ID: "))
+                amount = float(input("Enter bet amount: "))
+                result = bet_service.place_bet(gambler_id, amount)
+                print("\n--- Result ---")
+                print(f"Outcome: {result['outcome']}")
+                print(f"Win Amount: {result['win_amount']}")
+                print(f"New Balance: {result['new_balance']}")
+            elif choice == "11":
+                gambler_id = int(input("Enter gambler ID: "))
+                bets = bet_service.get_bets(gambler_id)
+                print("\n--- Bet History ---")
+                for b in bets:
+                    print(b)
+            elif choice == "12":
                 print("Exiting...")
                 break
-
             else:
                 print("Invalid choice, try again")
 
