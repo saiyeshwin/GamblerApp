@@ -31,8 +31,21 @@ def create_tables():
                 ON DELETE CASCADE
         )
         """
+        query3 = """
+        CREATE TABLE IF NOT EXISTS stake_transactions (
+            transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+            gambler_id INT NOT NULL,
+            transaction_type VARCHAR(20) NOT NULL,
+            amount DOUBLE NOT NULL,
+            balance_after DOUBLE NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (gambler_id) REFERENCES gambler_profiles(gambler_id)
+                ON DELETE CASCADE
+        )
+        """
         cursor.execute(query1)
         cursor.execute(query2)
+        cursor.execute(query3)
         connection.commit()
         print("Tables created successfully.")
 
