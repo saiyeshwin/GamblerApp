@@ -3,12 +3,13 @@ from service.gambler_profile_service import GamblerProfileService
 from service.stake_management_service import StakeManagementService
 from service.betting_service import BettingService
 from models.transaction_type import TransactionType
-
+from service.session_service import SessionService
 def main():
     create_tables()
     service = GamblerProfileService()
     stake_service = StakeManagementService()
     bet_service = BettingService()
+    session_service = SessionService()
     while True:
         print("\n---- Gambling App ----")
         print("1. Create Gambler")
@@ -22,8 +23,10 @@ def main():
         print("9. View Transactions")
         print("10. Place Bet")
         print("11. View Bets")
-        print("12. Exit")
-
+        print("12. Start Session")
+        print("13. Play Game")
+        print("14. End Session")
+        print("15. Exit")
         choice = input("Enter your choice: ")
         try:
             if choice == "1":
@@ -101,6 +104,26 @@ def main():
                 for b in bets:
                     print(b)
             elif choice == "12":
+                gambler_id = int(input("Enter gambler ID: "))
+                session_id = session_service.start_session(gambler_id)
+                print(f"Session started: {session_id}")
+            elif choice == "13":
+                gambler_id = int(input("Enter gambler ID: "))
+                amount = float(input("Enter bet amount: "))
+                result = session_service.play_game(gambler_id, amount)
+                print("\n--- Game Result ---")
+                print(f"Outcome: {result['outcome']}")
+                print(f"Win Amount: {result['win_amount']}")
+                print(f"New Balance: {result['new_balance']}")
+                end_status = session_service.check_session_end(gambler_id)
+                if end_status:
+                    session_service.end_session(gambler_id, end_status)
+                    print(f"Session ended: {end_status.value}")
+            elif choice == "14":
+                gambler_id = int(input("Enter gambler ID: "))
+                reason = session_service.end_session(gambler_id)
+                print(f"Session ended: {reason.value}")
+            elif choice == "15":
                 print("Exiting...")
                 break
             else:

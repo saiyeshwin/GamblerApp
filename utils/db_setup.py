@@ -43,7 +43,7 @@ def create_tables():
                 ON DELETE CASCADE
         )
         """
-        query4=query4 = """
+        query4 = """
         CREATE TABLE IF NOT EXISTS bets (
             bet_id INT AUTO_INCREMENT PRIMARY KEY,
             gambler_id INT NOT NULL,
@@ -57,10 +57,24 @@ def create_tables():
                 ON DELETE CASCADE
         )
         """
+        query5 = """
+        CREATE TABLE IF NOT EXISTS gaming_sessions (
+            session_id INT AUTO_INCREMENT PRIMARY KEY,
+            gambler_id INT NOT NULL,
+            start_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            end_time TIMESTAMP NULL,
+            status VARCHAR(20),
+            games_played INT DEFAULT 0,
+            final_stake DOUBLE,
+            FOREIGN KEY (gambler_id) REFERENCES gambler_profiles(gambler_id)
+                ON DELETE CASCADE
+        )
+        """
         cursor.execute(query1)
         cursor.execute(query2)
         cursor.execute(query3)
         cursor.execute(query4)
+        cursor.execute(query5)
         connection.commit()
         print("Tables created successfully.")
 
