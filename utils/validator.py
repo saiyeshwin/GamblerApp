@@ -1,4 +1,8 @@
 class InputValidator:
+    @staticmethod
+    def validate_username(username):
+        if not username or username.strip() == "":
+            raise ValueError("Username cannot be empty")
 
     @staticmethod
     def validate_initial_stake(stake):
@@ -6,11 +10,21 @@ class InputValidator:
             raise ValueError("Initial stake must be positive")
 
     @staticmethod
-    def validate_limits(win_limit, loss_limit):
-        if loss_limit >= win_limit:
-            raise ValueError("Loss limit must be less than win limit")
+    def validate_stake(amount):
+        if amount is None or amount <= 0:
+            raise ValueError("Amount must be positive")
 
     @staticmethod
-    def validate_username(username):
-        if not username or username.strip() == "":
-            raise ValueError("Username cannot be empty")
+    def validate_bet_amount(amount, current_stake):
+        if amount <= 0:
+            raise ValueError("Bet must be positive")
+        if amount > current_stake:
+            raise ValueError("Bet exceeds current stake")
+
+    @staticmethod
+    def validate_limits(initial, win, loss):
+        if win <= initial:
+            raise ValueError("Win limit must be greater than initial stake")
+
+        if loss >= initial:
+            raise ValueError("Loss limit must be less than initial stake")

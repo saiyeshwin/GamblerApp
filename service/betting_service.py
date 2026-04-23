@@ -2,7 +2,7 @@ import random
 from utils.db import get_connection
 from service.stake_management_service import StakeManagementService
 from models.transaction_type import TransactionType
-
+from utils.validator import InputValidator
 
 class BettingService:
     def __init__(self):
@@ -22,6 +22,7 @@ class BettingService:
             connection.close()
             raise Exception("Gambler not found")
         current_stake = result["current_stake"]
+        InputValidator.validate_bet_amount(bet_amount, current_stake)
         if bet_amount > current_stake:
             cursor.close()
             connection.close()

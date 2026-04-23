@@ -5,6 +5,7 @@ from service.betting_service import BettingService
 from models.transaction_type import TransactionType
 from service.session_service import SessionService
 from service.analytics_service import AnalyticsService
+from utils.safe_input import SafeInput
 def main():
     create_tables()
     service = GamblerProfileService()
@@ -40,7 +41,7 @@ def main():
                 gambler_id = service.create_gambler(username, initial_stake, win_limit, loss_limit)
                 print(f"Gambler created with ID: {gambler_id}")
             elif choice == "2":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 profile = service.get_gambler(gambler_id)
                 if profile:
                     print("\n--- Gambler Details ---")
@@ -53,18 +54,18 @@ def main():
                 else:
                     print("Gambler not found")
             elif choice == "3":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 new_name = input("Enter new username (leave blank to skip): ")
                 if new_name.strip() == "":
                     new_name = None
                 service.update_gambler(gambler_id, new_name)
                 print("Updated successfully")
             elif choice == "4":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 service.reset_gambler(gambler_id)
                 print("Profile reset successfully")
             elif choice == "5":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 stats = service.get_statistics(gambler_id)
                 if stats:
                     print("\n--- Statistics ---")
@@ -73,27 +74,27 @@ def main():
                 else:
                     print("Gambler not found")
             elif choice == "6":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 valid, message = service.validate_eligibility(gambler_id)
                 print(message)
             elif choice == "7":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 amount = float(input("Enter deposit amount: "))
                 new_balance = stake_service.update_stake(gambler_id, amount, TransactionType.DEPOSIT)
                 print(f"New Balance: {new_balance}")
             elif choice == "8":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 amount = float(input("Enter withdrawal amount: "))
                 new_balance = stake_service.update_stake(gambler_id, amount, TransactionType.WITHDRAWAL)
                 print(f"New Balance: {new_balance}")
             elif choice == "9":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 transactions = stake_service.get_transactions(gambler_id)
                 print("\n--- Transactions ---")
                 for txn in transactions:
                     print(txn)
             elif choice == "10":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 amount = float(input("Enter bet amount: "))
                 result = bet_service.place_bet(gambler_id, amount)
                 print("\n--- Result ---")
@@ -107,11 +108,11 @@ def main():
                 for b in bets:
                     print(b)
             elif choice == "12":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 session_id = session_service.start_session(gambler_id)
                 print(f"Session started: {session_id}")
             elif choice == "13":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 amount = float(input("Enter bet amount: "))
                 result = session_service.play_game(gambler_id, amount)
                 print("\n--- Game Result ---")
@@ -123,11 +124,11 @@ def main():
                     session_service.end_session(gambler_id, end_status)
                     print(f"Session ended: {end_status.value}")
             elif choice == "14":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 reason = session_service.end_session(gambler_id)
                 print(f"Session ended: {reason.value}")
             elif choice == "15":
-                gambler_id = int(input("Enter gambler ID: "))
+                gambler_id = SafeInput.get_int("Enter gambler ID: ")
                 stats = analytics_service.get_stats(gambler_id)
                 streaks = analytics_service.get_streaks(gambler_id)
                 if not stats:
