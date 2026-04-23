@@ -1,22 +1,44 @@
 from utils.db import get_connection
+import mysql.connector
 def create_tables():
     connection = get_connection()
     cursor = connection.cursor()
-    query = """
-    CREATE TABLE IF NOT EXISTS gambler_profiles (
-        gambler_id INT AUTO_INCREMENT PRIMARY KEY,
-        username VARCHAR(100) NOT NULL,
-        initial_stake DOUBLE NOT NULL,
-        current_stake DOUBLE NOT NULL,
-        win_limit DOUBLE NOT NULL,
-        loss_limit DOUBLE NOT NULL,
-        total_bets INT DEFAULT 0,
-        total_wins INT DEFAULT 0,
-        total_loss INT DEFAULT 0,
-        total_profit DOUBLE DEFAULT 0
-    )
-    """
-    cursor.execute(query)
-    connection.commit()
-    cursor.close()
-    connection.close()
+    try:
+        query1 = """
+        CREATE TABLE IF NOT EXISTS gambler_profiles (
+            gambler_id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(100) NOT NULL,
+            initial_stake DOUBLE NOT NULL CHECK (initial_stake > 0),
+            current_stake DOUBLE NOT NULL,
+            win_limit DOUBLE NOT NULL,
+            loss_limit DOUBLE NOT NULL,
+            total_bets INT DEFAULT 0,
+            total_wins INT DEFAULT 0,
+            total_loss INT DEFAULT 0,
+            total_profit DOUBLE DEFAULT 0,
+            is_active BOOLEAN DEFAULT TRUE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+        query2 = """
+        CREATE TABLE IF NOT EXISTS betting_preferences (
+            preference_id INT AUTO_INCREMENT PRIMARY KEY,
+            gambler_id INT UNIQUE,
+            min_bet DOUBLE DEFAULT 10,
+            max_bet DOUBLE DEFAULT 1000,
+            auto_play BOOLEAN DEFAULT FALSE,
+            FOREIGN KEY (gambler_id) REFERENCES gambler_profiles(gambler_id)
+                ON DELETE CASCADE
+        )
+        """
+        cursor.execute(query1)
+        cursor.execute(query2)
+        connection.commit()
+        print("Tables created successfully.")
+
+    except mysql.connector.Error as err:
+        print(f"Failed to create tables: {err}")
+
+    finally:
+        cursor.close()
+        connection.close()
