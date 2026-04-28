@@ -7,10 +7,11 @@ from service.session_service import SessionService
 from service.analytics_service import AnalyticsService
 from utils.safe_input import SafeInput
 from ui.ui_display import GameDisplay
-
+from service.preference_service import PreferenceService
 
 def main():
     create_tables()
+    current_strategy = None
     service = GamblerProfileService()
     stake_service = StakeManagementService()
     bet_service = BettingService()
@@ -26,6 +27,7 @@ def main():
                 win_limit = SafeInput.get_float("Enter win limit: ")
                 loss_limit = SafeInput.get_float("Enter loss limit: ")
                 gambler_id = service.create_gambler(username, initial_stake, win_limit, loss_limit)
+                PreferenceService().create_preferences(gambler_id)
                 GameDisplay.show_message(f"Gambler created with ID: {gambler_id}")
 
             elif choice == "2":
@@ -90,44 +92,13 @@ def main():
                     result = bet_service.place_bet(gambler_id, amount)
                     GameDisplay.show_result(result)
                 elif mode == "2":
-                    print("\n--- Strategy ---")
-                    print("1. Fixed Strategy")
-                    print("2. Percentage Strategy")
-                    print("3. Martingale Strategy")
-
-                    s = input("Choose strategy: ")
-                    if s == "1":
-                        from strategies.fixed_strategy import FixedAmountStrategy
-                        amount = SafeInput.get_float("Enter fixed bet amount: ")
-                        strategy = FixedAmountStrategy(amount)
-
-                    elif s == "2":
-                        from strategies.percentage_strategy import PercentageStrategy
-                        percent = SafeInput.get_float("Enter percentage (e.g., 10 for 10%): ")
-                        strategy = PercentageStrategy(percent / 100)
-
-                    elif s == "3":
-                        from strategies.martingale_strategy import MartingaleStrategy
-                        base = SafeInput.get_float("Enter base bet amount: ")
-                        strategy = MartingaleStrategy(base)
-
-                    else:
-                        GameDisplay.show_message("Invalid strategy")
-                        continue
-
-                    print("\n--- Odds Type ---")
-                    print("1. Fixed (2x)")
-                    print("2. Probability Based")
-                    o = input("Choose odds: ")
-                    if o == "1":
-                        odds_type = "FIXED"
-                    elif o == "2":
-                        odds_type = "PROBABILITY"
-                    else:
-                        odds_type = "FIXED"
-                    result = bet_service.place_bet_with_strategy(gambler_id,strategy,probability=0.5,odds_type=odds_type)
+                    if current_strategy is None:
+                        current_strategy = GameDisplay.strategy_selection()
+                        if current_strategy is None:
+                            GameDisplay.show_message("Invalid strategy selected")
+                            continue
+                    result = bet_service.place_bet_with_strategy(gambler_id, current_strategy)
                     GameDisplay.show_result(result)
-
                 else:
                     GameDisplay.show_message("Invalid mode")
 
@@ -168,8 +139,11 @@ def main():
                     GameDisplay.show_message("--- Streaks ---")
                     for k, v in streaks.items():
                         print(f"{k}: {v}")
-
             elif choice == "16":
+                current_strategy = None
+                GameDisplay.show_message("Strategy reset")
+
+            elif choice == "17":
                 GameDisplay.show_message("Exiting...")
                 break
 

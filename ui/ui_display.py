@@ -1,3 +1,10 @@
+from strategies.fixed_strategy import FixedAmountStrategy
+from strategies.percentage_strategy import PercentageStrategy
+from strategies.martingale_strategy import MartingaleStrategy
+from strategies.reverse_martingale import ReverseMartingaleStrategy
+from strategies.fibonacci_strategy import FibonacciStrategy
+from strategies.dalembert_strategy import DalembertStrategy
+from utils.safe_input import SafeInput
 class GameDisplay:
 
     @staticmethod
@@ -18,7 +25,9 @@ class GameDisplay:
         print("13. Play Game")
         print("14. End Session")
         print("15. View Analytics")
-        print("16. Exit")
+        print("16. Reset Strategy")
+        print("17. Exit")
+
 
     @staticmethod
     def show_gambler(profile):
@@ -52,9 +61,39 @@ class GameDisplay:
     def show_result(result):
         print("\n--- Result ---")
         print(f"Outcome: {result['outcome']}")
+        print(f"Bet Amount: {result['bet']}") 
         print(f"Win Amount: {result['win_amount']}")
         print(f"New Balance: {result['new_balance']}")
-
     @staticmethod
     def show_message(msg):
         print(f"\n{msg}")
+    @staticmethod
+    def strategy_selection():
+        
+        print("\n--- Strategy ---")
+        print("1. Fixed Strategy")
+        print("2. Percentage Strategy")
+        print("3. Martingale Strategy")
+        print("4. Reverse Martingale")
+        print("5. Fibonacci Strategy")
+        print("6. D'Alembert Strategy")
+        s = input("Choose strategy: ")
+        if s == "1":
+            amount = SafeInput.get_float("Enter fixed bet amount: ")
+            return FixedAmountStrategy(amount)
+        elif s == "2":
+            percent = SafeInput.get_float("Enter percentage: ")
+            return PercentageStrategy(percent / 100)
+        elif s == "3":
+            base = SafeInput.get_float("Enter base bet amount: ")
+            return MartingaleStrategy(base)
+        elif s == "4":
+            base = SafeInput.get_float("Enter base bet amount: ")
+            return ReverseMartingaleStrategy(base)
+        elif s == "5":
+            base = SafeInput.get_float("Enter base bet amount: ")
+            return FibonacciStrategy(base)
+        elif s == "6":
+            base = SafeInput.get_float("Enter base bet amount: ")
+            return DalembertStrategy(base)
+        return None
