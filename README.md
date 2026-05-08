@@ -1,4 +1,4 @@
-## Gambling App - Modular Programming Approach
+## Gambling App
 
 ### Use Case 1 - Gambler Profile Management
 Manage gambler profiles including:
